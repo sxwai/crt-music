@@ -1,0 +1,80 @@
+/* Default & Font Dasar */
+:root {
+  --font-mono: "Courier New", Consolas, "Lucida Console", monospace;
+  --screen-radius: 34px / 28px;
+  --bezel-bg: #111312;
+  --bezel-border: #2a2f2d;
+
+  /* Fallback default: CRT-GRN (Spectrum Analyzer Phosphor) */
+  --bg: #071e0d;
+  --bg-deep: #020a04;
+  --fg: #4dff6b;
+  --fg-dim: rgba(77, 255, 107, 0.28);
+  --fg-soft: rgba(77, 255, 107, 0.72);
+  --fg-glow: rgba(65, 255, 98, 0.62);
+  --accent: #d8ffe0;
+  --panel-bg: rgba(4, 20, 8, 0.94);
+  --scanline: rgba(0, 0, 0, 0.36);
+  --glare: rgba(180, 255, 200, 0.1);
+  --grid-line: rgba(77, 255, 107, 0.17);
+}
+
+/* Tema 1: Nokia 3310 LCD */
+[data-theme="nokia"] {
+  --bg: #9ab37c;
+  --bg-deep: #7b965d;
+  --fg: #13210e;
+  --fg-dim: rgba(19, 33, 14, 0.32);
+  --fg-soft: rgba(19, 33, 14, 0.66);
+  --fg-glow: rgba(19, 33, 14, 0.24);
+  --accent: #0b1508;
+  --panel-bg: rgba(128, 155, 99, 0.94);
+  --scanline: rgba(14, 27, 10, 0.15);
+  --glare: rgba(255, 255, 230, 0.18);
+  --grid-line: rgba(19, 33, 14, 0.14);
+}
+
+/* Tema 2: Terminal CRT Hijau (Spectrum Analyzer) */
+[data-theme="crt-grn"] {
+  --bg: #07200e;
+  --bg-deep: #020904;
+  --fg: #4dff6b;
+  --fg-dim: rgba(77, 255, 107, 0.28);
+  --fg-soft: rgba(77, 255, 107, 0.74);
+  --fg-glow: rgba(65, 255, 98, 0.62);
+  --accent: #dcffe3;
+  --panel-bg: rgba(3, 18, 7, 0.94);
+  --scanline: rgba(0, 0, 0, 0.34);
+  --glare: rgba(180, 255, 200, 0.09);
+  --grid-line: rgba(77, 255, 107, 0.19);
+}
+
+/* Tema 3: Phosphor Amber Retro */
+[data-theme="amber"] {
+  --bg: #1d1103;
+  --bg-deep: #0c0601;
+  --fg: #ffb33d;
+  --fg-dim: rgba(255, 179, 61, 0.26);
+  --fg-soft: rgba(255, 179, 61, 0.68);
+  --fg-glow: rgba(255, 165, 38, 0.65);
+  --accent: #ffe8b0;
+  --panel-bg: rgba(28, 16, 4, 0.94);
+  --scanline: rgba(0, 0, 0, 0.36);
+  --glare: rgba(255, 224, 160, 0.08);
+  --grid-line: rgba(255, 179, 61, 0.17);
+}
+
+/* Tema 4: Monokrom Putih/Abu */
+[data-theme="mono"] {
+  --bg: #121417;
+  --bg-deep: #060708;
+  --fg: #eef2f5;
+  --fg-dim: rgba(238, 242, 245, 0.28);
+  --fg-soft: rgba(238, 242, 245, 0.66);
+  --fg-glow: rgba(220, 235, 255, 0.55);
+  --accent: #ffffff;
+  --panel-bg: rgba(14, 16, 19, 0.94);
+  --scanline: rgba(0, 0, 0, 0.34);
+  --glare: rgba(255, 255, 255, 0.07);
+  --grid-line: rgba(238, 242, 245, 0.14);
+}

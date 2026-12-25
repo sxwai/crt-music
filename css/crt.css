@@ -1,0 +1,238 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  background: radial-gradient(circle at 50% 48%, #2a2d2b 0%, #161817 65%, #0c0d0d 100%);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+.crt-viewport {
+  width: 100vw;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(10px, 2.4vw, 26px);
+}
+
+/* Bingkai instrumen spectrum analyzer / osiloskop kotak fixed */
+.crt-tube {
+  position: relative;
+  width: min(92vw, 90dvh, 680px);
+  height: min(92vw, 90dvh, 680px);
+  padding: clamp(18px, 3.2vw, 28px);
+  border-radius: 22px;
+  display: flex;
+  background:
+    linear-gradient(180deg, #4b4f4c 0%, #373a37 22%, #292c2a 78%, #1e201f 100%);
+  border: 2px solid #5a5f5b;
+  box-shadow:
+    0 30px 84px rgba(0, 0, 0, 0.82),
+    0 10px 26px rgba(0, 0, 0, 0.65),
+    inset 0 2px 3px rgba(255, 255, 255, 0.18),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.72),
+    inset 6px 0 12px rgba(255, 255, 255, 0.04),
+    inset -6px 0 12px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+/* Cekungan dalam gelap yang miring ke kaca tabung */
+.crt-depth-ring {
+  position: absolute;
+  inset: clamp(13px, 2.4vw, 20px);
+  border-radius: 30px / 24px;
+  pointer-events: none;
+  z-index: 9;
+  border: 7px solid #0b0d0b;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 22px rgba(0, 0, 0, 0.65),
+    inset 0 0 0 2px #020402,
+    inset 0 14px 30px rgba(0, 0, 0, 0.78),
+    inset 0 -14px 28px rgba(0, 0, 0, 0.78),
+    inset 16px 0 30px rgba(0, 0, 0, 0.78),
+    inset -16px 0 30px rgba(0, 0, 0, 0.78);
+}
+
+/* Kaca layar tabung cembung hijau phosphor */
+.crt-screen {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  border-radius: 26px / 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: radial-gradient(
+    ellipse 86% 80% at 50% 48%,
+    var(--bg) 0%,
+    var(--bg-deep) 78%,
+    rgba(0, 0, 0, 0.85) 100%
+  );
+  color: var(--fg);
+  outline: none;
+  box-shadow:
+    inset 0 0 44px 10px rgba(0, 0, 0, 0.68),
+    inset 0 0 110px rgba(0, 0, 0, 0.42);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+/* Idle full-lyric mode: sembunyikan kursor */
+.crt-tube[data-idle="true"],
+.crt-tube[data-idle="true"] .crt-screen {
+  cursor: none;
+}
+
+/* Grid graticule khas osiloskop / spectrum analyzer */
+.crt-grid {
+  position: absolute;
+  inset: 10% 7%;
+  pointer-events: none;
+  z-index: 1;
+  border: 1px solid var(--grid-line);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 10% 12.5%;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+  opacity: 0.92;
+}
+
+/* Garis sumbu tengah graticule sedikit lebih tegas */
+.crt-grid::before,
+.crt-grid::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--grid-line);
+  opacity: 1.4;
+}
+
+.crt-grid::before {
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+}
+
+.crt-grid::after {
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+}
+
+/* Scanlines halus */
+.crt-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 2px,
+    var(--scanline) 3px,
+    var(--scanline) 4px
+  );
+}
+
+/* Pantulan kaca tabung */
+.crt-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse 68% 36% at 32% 10%, var(--glare) 0%, transparent 62%),
+    radial-gradient(ellipse 92% 76% at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.52) 100%);
+}
+
+/* Vignette sudut tabung dalam */
+.crt-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 7;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 60px 8px rgba(0, 0, 0, 0.62),
+    inset 0 0 20px 3px rgba(0, 0, 0, 0.8);
+}
+
+/* Level Efek FX */
+.crt-tube.fx-high .crt-scanlines {
+  opacity: 0.92;
+}
+.crt-tube.fx-high .crt-glare {
+  opacity: 1;
+}
+.crt-tube.fx-high .crt-screen {
+  animation: crt-flicker 5s infinite linear;
+  text-shadow: 0 0 9px var(--fg-glow), 0 0 2px var(--fg-glow);
+}
+
+.crt-tube.fx-low .crt-scanlines {
+  opacity: 0.42;
+}
+.crt-tube.fx-low .crt-glare {
+  opacity: 0.48;
+}
+.crt-tube.fx-low .crt-screen {
+  text-shadow: 0 0 4px var(--fg-glow);
+}
+
+.crt-tube.fx-off .crt-scanlines,
+.crt-tube.fx-off .crt-glare,
+.crt-tube.fx-off .crt-vignette {
+  opacity: 0;
+}
+.crt-tube.fx-off .crt-grid {
+  opacity: 0.35;
+}
+.crt-tube.fx-off .crt-screen {
+  text-shadow: none;
+}
+
+@keyframes crt-flicker {
+  0%, 96%, 100% { filter: brightness(1); }
+  97% { filter: brightness(0.965); }
+  98% { filter: brightness(1.028); }
+  99% { filter: brightness(0.985); }
+}
+
+/* Host YouTube tetap di dalam viewport agar autoplay/playback tidak diblokir */
+.yt-hidden-host {
+  position: absolute;
+  width: 220px;
+  height: 140px;
+  right: 14px;
+  bottom: 84px;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0.001;
+  pointer-events: none;
+  border: 1px solid var(--fg);
+  background: #000;
+}
+
+.yt-hidden-host.is-visible {
+  z-index: 10;
+  opacity: 0.92;
+  pointer-events: auto;
+}
+
+.yt-hidden-host iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

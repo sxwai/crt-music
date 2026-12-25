@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRT Lyric Player</title>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/crt.css" />
+  <link rel="stylesheet" href="css/lyrics.css" />
+  <link rel="stylesheet" href="css/ui.css" />
+</head>
+<body>
+  <main class="crt-viewport">
+    <section
+      id="crt-root"
+      class="crt-tube fx-high"
+      data-theme="crt-grn"
+      data-idle="false"
+    >
+      <div id="crt-screen" class="crt-screen" tabindex="0" aria-label="CRT Lyric Player">
+        <!-- Lapisan kaca CRT & grid osiloskop / spectrum analyzer -->
+        <div class="crt-grid" aria-hidden="true"></div>
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-glare" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+
+        <!-- Bar Atas Minimal (Full-Text) -->
+        <header id="hud-top" class="hud-bar hud-top">
+          <div class="hud-track">
+            <span id="status-source" class="hud-tag">[DEMO]</span>
+            <span id="status-track" class="hud-title">Winter Signal — CRT Chiptune</span>
+          </div>
+          <button id="btn-command" class="cmd-trigger" type="button" title="Buka Command List (C)">
+            [C] COMMAND
+          </button>
+        </header>
+
+        <!-- Area Lirik Utama -->
+        <div id="lyric-stage" class="lyric-stage">
+          <p id="lyric-prev" class="lyric-line lyric-side"></p>
+          <div id="lyric-active" class="lyric-line lyric-active"></div>
+          <p id="lyric-next" class="lyric-line lyric-side"></p>
+        </div>
+
+        <!-- Toast singkat di dalam layar -->
+        <div id="toast-msg" class="lcd-toast hidden" role="status" aria-live="polite"></div>
+
+        <!-- Bar Bawah Mirip Music Player -->
+        <footer id="hud-bottom" class="hud-bar hud-bottom">
+          <div class="fft-wrap">
+            <canvas id="fft-canvas" aria-label="Spectrum audio visualizer"></canvas>
+          </div>
+
+          <div class="seek-row">
+            <span id="time-current" class="lcd-time">00:00</span>
+            <input id="seek-bar" type="range" min="0" max="100" step="0.1" value="0" aria-label="Posisi lagu" />
+            <span id="time-total" class="lcd-time">00:00</span>
+          </div>
+
+          <div class="hud-meta">
+            <span id="status-state" class="hud-meta-item">PAUSE</span>
+            <span class="hud-sep">·</span>
+            <span id="status-badge-anim" class="hud-meta-item">KARAOKE</span>
+            <span class="hud-sep">·</span>
+            <span id="status-badge-theme" class="hud-meta-item">NOKIA</span>
+            <span class="hud-sep">·</span>
+            <span id="status-badge-fx" class="hud-meta-item">FX:HIGH</span>
+            <span class="hud-sep">·</span>
+            <span id="status-badge-vol" class="hud-meta-item">VOL 75%</span>
+            <span id="status-badge-offset" class="hud-meta-item hidden">OFF +0.0s</span>
+            <span class="hud-hint">[SPACE] PLAY/PAUSE · [C] CMD</span>
+          </div>
+        </footer>
+
+        <!-- Modal Command List [C] -->
+        <div id="cmd-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Command List">
+          <div class="modal-box cmd-box">
+            <div class="modal-header">
+              <span class="modal-title">&gt; COMMAND LIST_</span>
+              <button id="btn-close-cmd" class="text-btn" type="button">[ESC]</button>
+            </div>
+            <input
+              id="cmd-filter"
+              class="lcd-input"
+              type="text"
+              placeholder="Ketik untuk filter perintah..."
+              autocomplete="off"
+            />
+            <ul id="cmd-list" class="cmd-list" role="listbox"></ul>
+          </div>
+        </div>
+
+        <!-- Modal Pencarian YouTube -->
+        <div id="yt-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Cari Musik YouTube">
+          <div class="modal-box">
+            <div class="modal-header">
+              <span class="modal-title">&gt; YOUTUBE SEARCH_</span>
+              <button id="btn-close-yt" class="text-btn" type="button">[ESC]</button>
+            </div>
+            <div class="find-row">
+              <input
+                id="yt-query"
+                class="lcd-input"
+                type="text"
+                placeholder="Cari lagu di YouTube atau tempel URL / Video ID..."
+                autocomplete="off"
+              />
+              <button id="yt-search-btn" class="lcd-btn primary" type="button">CARI</button>
+            </div>
+            <div id="yt-status" class="find-status">
+              Masukkan judul lagu / artis atau tempel link YouTube.
+            </div>
+            <ul id="yt-results" class="find-results"></ul>
+          </div>
+        </div>
+
+        <!-- Modal Editor Lirik Tersimpan -->
+        <div id="edit-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Edit Lirik">
+          <div class="modal-box edit-box">
+            <div class="modal-header">
+              <span class="modal-title">&gt; LYRIC EDITOR_</span>
+              <div class="header-actions">
+                <button id="tab-edit-current" class="text-btn active" type="button">LAGU INI</button>
+                <button id="tab-edit-saved" class="text-btn" type="button">TERSIMPAN</button>
+                <button id="btn-close-edit" class="text-btn" type="button">[ESC]</button>
+              </div>
+            </div>
+
+            <!-- Panel Edit Lagu Aktif -->
+            <div id="panel-edit-current" class="edit-panel">
+              <div class="edit-meta-row">
+                <span id="edit-track-label" class="find-status">Track: -</span>
+                <span id="edit-offset-label" class="find-status">Offset: 0.0s</span>
+              </div>
+
+              <div class="find-row">
+                <input
+                  id="edit-search-query"
+                  class="lcd-input"
+                  type="text"
+                  placeholder="Query LRCLIB manual (Judul Artis)..."
+                />
+                <button id="btn-refetch-lrc" class="lcd-btn" type="button">AUTO-FIND</button>
+              </div>
+
+              <textarea
+                id="edit-lrc-textarea"
+                class="lcd-input lcd-textarea edit-textarea"
+                placeholder="[00:00.00] Baris lirik pertama&#10;[00:04.50] Baris lirik kedua"
+              ></textarea>
+
+              <div class="edit-toolbar">
+                <div class="ctrl-group">
+                  <button id="btn-stamp-time" class="lcd-btn" type="button" title="Sisipkan timestamp posisi lagu saat ini">+STAMP</button>
+                  <button id="btn-offset-minus" class="lcd-btn" type="button">-0.5s</button>
+                  <button id="btn-offset-plus" class="lcd-btn" type="button">+0.5s</button>
+                  <button id="btn-export-lrc" class="lcd-btn" type="button">EXPORT</button>
+                </div>
+                <div class="ctrl-group">
+                  <button id="btn-delete-lrc" class="lcd-btn" type="button">RESET</button>
+                  <button id="btn-save-lrc" class="lcd-btn primary" type="button">SIMPAN</button>
+                </div>
+              </div>
+              <div id="edit-status" class="find-status">
+                Tips: klik +STAMP saat lagu berjalan untuk menyinkronkan baris kursor.
+              </div>
+            </div>
+
+            <!-- Panel Daftar Lirik Tersimpan -->
+            <div id="panel-edit-saved" class="edit-panel hidden">
+              <div id="saved-lrc-status" class="find-status">Belum ada lirik tersimpan.</div>
+              <ul id="saved-lrc-list" class="find-results"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal Mode Lokal (File Audio + Lirik Opsional) -->
+        <div id="local-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Mode Lokal">
+          <div class="modal-box">
+            <div class="modal-header">
+              <span class="modal-title">&gt; LOCAL AUDIO_</span>
+              <button id="btn-close-local" class="text-btn" type="button">[ESC]</button>
+            </div>
+            <div class="local-grid">
+              <label class="local-field">
+                <span>File Audio (MP3 / WAV / OGG / M4A / FLAC)</span>
+                <input id="local-audio-file" class="lcd-input" type="file" accept="audio/*" />
+              </label>
+              <label class="local-field">
+                <span>File Lirik (.lrc / .txt opsional)</span>
+                <input id="local-lrc-file" class="lcd-input" type="file" accept=".lrc,.txt,text/plain" />
+              </label>
+              <label class="local-field">
+                <span>Judul (opsional, untuk cari lirik otomatis)</span>
+                <input id="local-title-input" class="lcd-input" type="text" placeholder="Auto dari nama file..." />
+              </label>
+              <label class="local-field">
+                <span>Artis (opsional)</span>
+                <input id="local-artist-input" class="lcd-input" type="text" placeholder="Auto / Artis..." />
+              </label>
+            </div>
+            <div id="local-status" class="find-status">
+              Pilih file audio lokal dari perangkatmu. Visualizer FFT akan bergerak mengikuti audio asli.
+            </div>
+            <div class="edit-toolbar">
+              <span class="find-status">Lirik bisa diedit nanti lewat [E] EDIT LYRICS.</span>
+              <button id="btn-local-load" class="lcd-btn primary" type="button">PUTAR LOKAL</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mount YouTube IFrame Player (tetap di dalam viewport agar tidak diblokir browser) -->
+        <div id="yt-host" class="yt-hidden-host" aria-hidden="true">
+          <div id="yt-player-frame"></div>
+        </div>
+      </div>
+
+      <!-- Cincin pantulan dinding dalam bezel tabung (efek kedalaman) -->
+      <div class="crt-depth-ring" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <!-- Urutan script wajib terjaga -->
+  <script src="js/config.js"></script>
+  <script src="js/lrc-parser.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/lyrics-fx.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
